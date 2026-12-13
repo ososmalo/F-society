@@ -1,318 +1,163 @@
-<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8">
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>F Society — Cryptography Laboratory</title>
+<meta name="claude:search" content="F Society is an interactive cryptography laboratory that runs in the browser. Encrypt, decrypt and hash text with ten algorithms: SHA-2, Affine, Rail Fence, AES-GCM, RSA-OAEP, Hill, One-Time Pad, Vigenère, Caesar and Playfair. Includes step-by-step views, comparison, history, quizzes and a security guide. Dark black, gold and crimson design, like a hacker-lab or Mr. Robot style tool.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>F SOCIETY — Cryptography Lab</title>
-<meta name="description" content="F SOCIETY: try, learn and explore the history of eight ciphers and hashes, running locally in your browser.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%230a0807'/%3E%3Cpath d='M7 5h18v5H12v4h10v4H12v9H7z' fill='%23d9a93a'/%3E%3Crect x='4' y='12' width='24' height='2' fill='%23d62230'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Hanken+Grotesk:wght@400;600&display=swap">
 <style>
-:root{--bg:#0a0807;--bg2:#15110d;--tx:#f1e9d8;--mu:#aaa08c;--red:#d62230;--rt:#ff5c66;--gold:#d9a93a;--ln:#33291a;--mo:ui-monospace,Menlo,Consolas,monospace;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#faf6ec;--bg2:#fff;--tx:#1d1710;--mu:#5e5543;--red:#b3121f;--rt:#b3121f;--gold:#7d5f08;--ln:#ddd2b8;color-scheme:light}}
-:root[data-theme=light]{--bg:#faf6ec;--bg2:#fff;--tx:#1d1710;--mu:#5e5543;--red:#b3121f;--rt:#b3121f;--gold:#7d5f08;--ln:#ddd2b8;color-scheme:light}
-*{box-sizing:inherit}[hidden]{display:none!important}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,"Segoe UI",Roboto,sans-serif}
+:root{--bg:#0B0B0F;--bg2:#15151D;--ln:#2b2b38;--tx:#f2f0ea;--mu:#a6a6b5;--go:#D4AF37;--re:#DC143C;--hd:'Unbounded','Arial Black',sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{--bg:#f6f3ea;--bg2:#fff;--ln:#d9d2bd;--tx:#17171c;--mu:#555563;--go:#86690a;--re:#b0102f}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 'Hanken Grotesk',system-ui,sans-serif}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--ln)}
-.brand{display:flex;align-items:center;gap:8px;color:var(--tx);text-decoration:none;font-weight:800;letter-spacing:.14em;white-space:nowrap;margin-right:auto}
-.lg{width:24px;height:24px;color:var(--gold)}.big{width:56px;height:56px;color:var(--gold)}
-nav{display:flex;gap:2px}nav a{color:var(--mu);text-decoration:none;padding:8px 14px;font-weight:600}
-nav a[aria-current=page]{color:var(--gold);box-shadow:inset 0 -2px var(--gold)}
-@media(max-width:560px){nav{order:3;flex-basis:100%;justify-content:space-around}}
-button,.btn{font:inherit;cursor:pointer;background:var(--red);color:#fff;border:1px solid var(--red);border-radius:4px;padding:8px 14px;text-decoration:none;display:inline-block}
-.g{background:none;border-color:var(--ln);color:var(--tx)}.g:hover{border-color:var(--gold)}
-.ch{margin:3px 3px 3px 0}.ch[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
-:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.w{max-width:760px;margin:auto;padding:16px}
-h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.15rem;color:var(--gold);margin:1em 0 .4em}
-.mu{color:var(--mu);font-size:.85rem}
-.brief{background:var(--bg2);border-left:3px solid var(--gold);padding:10px 12px;margin:10px 0}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:end}
-label{display:grid;gap:4px;color:var(--mu);font-size:.9rem;flex:1;min-width:170px}
-input,select,textarea{font:15px var(--mo);background:var(--bg2);color:var(--tx);border:1px solid var(--ln);border-radius:4px;padding:9px;width:100%}
-textarea{resize:vertical}
-summary{cursor:pointer;color:var(--gold);margin:8px 0}
-pre{background:var(--bg2);border:1px solid var(--ln);padding:10px;overflow-x:auto;font:12px/1.5 var(--mo);color:var(--gold);white-space:pre-wrap;word-break:break-all}
-#st{min-height:1.5em;font-weight:600}.ok{color:var(--gold)}.no{color:var(--rt)}
-ol.st{padding-left:22px}ol.st li{margin:8px 0}ol.st li::marker{color:var(--gold);font-weight:700}
-.hl{list-style:none;margin:0;padding:0}.hl li{display:grid;grid-template-columns:7em 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--ln)}.hl b{color:var(--gold);font-family:var(--mo)}
-.tp{display:grid;gap:3px;overflow-x:auto;padding:6px 0}
-.r{display:flex;align-items:center;gap:2px;white-space:nowrap}.r i{font:normal 11px var(--mo);color:var(--mu);width:3.6em;flex:none}.r s{flex:none;width:8px}
-.c{display:inline-grid;place-items:center;width:1.5em;height:1.7em;border:1px solid var(--ln);font:600 13px var(--mo);color:var(--tx);flex:none}
-.ck{color:var(--rt);border-color:var(--red)}.cc{color:var(--gold);border-color:var(--gold)}.cp{border-color:var(--red)}.cd{border-color:transparent}
-.bm{display:grid;grid-template-columns:repeat(16,1fr);gap:2px;max-width:300px}.bm b{aspect-ratio:1;background:var(--ln)}.bm b.on{background:var(--gold)}.bm b.df{background:var(--red)}.bm b.n{outline:2px solid var(--gold);outline-offset:-2px}.bm b.t{outline:2px solid var(--rt);outline-offset:-2px}
-footer{border-top:1px solid var(--ln);color:var(--mu);font-size:.75rem;padding:10px;text-align:center}
-#ld{position:fixed;inset:0;z-index:99;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:10px;font-weight:800;letter-spacing:.3em;transition:opacity .4s,visibility .4s}#ld.gone{opacity:0;visibility:hidden}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);border-bottom:1px solid var(--ln);display:flex;gap:12px;align-items:center;padding:10px 16px}
+.logo{font:800 17px var(--hd);letter-spacing:.04em;white-space:nowrap;cursor:pointer}.logo i{font-style:normal;display:inline-block;background:linear-gradient(135deg,#f3d77a,var(--go));color:#0B0B0F;padding:0 7px;margin-right:7px;border-radius:6px;border-bottom:3px solid var(--re)}
+nav{display:flex;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none}nav a{padding:6px 11px;border-radius:99px;color:var(--mu);text-decoration:none;white-space:nowrap;font-size:14px}nav a:hover{color:var(--tx)}nav a.on{color:var(--go);box-shadow:inset 0 -2px var(--re)}
+main{max-width:1050px;margin:0 auto;padding:26px 16px 60px}
+h1,h2,h3{font-family:var(--hd);line-height:1.25;margin:0 0 .5em}h1{font-size:clamp(26px,5vw,44px)}h2{font-size:22px;margin-top:1.6em}h3{font-size:16px}
+.mu{color:var(--mu)}.go{color:var(--go)}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{background:var(--bg2);border:1px solid var(--ln);border-radius:16px;padding:16px}.card.hov{cursor:pointer;transition:border-color .2s}.card.hov:hover{border-color:var(--go)}
+.btn,button,select,input,textarea{font:inherit;color:var(--tx)}
+.btn{background:linear-gradient(135deg,#f3d77a,var(--go));color:#0B0B0F;border:0;border-radius:10px;padding:8px 16px;font-weight:600;cursor:pointer}.btn.re{background:var(--re);color:#fff}.btn.gh{background:none;border:1px solid var(--ln);color:var(--tx)}.btn.gh:hover{border-color:var(--go)}.btn:disabled{opacity:.45}
+input,select,textarea{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:8px 10px;width:100%}textarea{min-height:96px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+:focus-visible{outline:2px solid var(--go);outline-offset:2px}
+pre{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:12px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;font-size:14px;margin:8px 0}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--re);color:var(--re);border-radius:99px;padding:0 9px}.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.warn{border-left:4px solid var(--re);background:var(--bg2);padding:10px 14px;border-radius:0 12px 12px 0;margin:14px 0}.err{color:#ff6b86;font-weight:600}
+.lab{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.lab{grid-template-columns:1fr}}
+.hero{padding:30px 0 10px}.hash span{color:var(--re);font-weight:600}.tbl{overflow-x:auto}table{border-collapse:collapse;min-width:640px;width:100%}td,th{border:1px solid var(--ln);padding:8px;text-align:left;vertical-align:top;font-size:14px}th{color:var(--go)}
+.chip{cursor:pointer;border:1px solid var(--ln);background:none;border-radius:99px;padding:3px 12px}.chip.on{border-color:var(--go);color:var(--go)}
+.tl{border-left:2px solid var(--go);padding-left:16px}.tl div{margin-bottom:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}:root[data-motion=off] *{transition:none!important}
 </style></head><body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lg" viewBox="0 0 32 32"><path d="M6 4h20v6H12v4h10v5H12v9H6z" fill="currentColor"/><rect x="3" y="11.5" width="26" height="2" fill="var(--red)"/><path d="M26 4h3v6h-3z" fill="var(--red)"/><rect x="21" y="23" width="3" height="3" fill="var(--red)"/><rect x="26" y="26" width="3" height="3" fill="var(--red)"/></symbol></svg>
-<div id="ld"><svg class="big"><use href="#lg"/></svg>F SOCIETY</div>
-<header><a class="brand" href="#lab"><svg class="lg"><use href="#lg"/></svg>F SOCIETY</a><nav id="nav" aria-label="Main"></nav><button class="g" id="th" aria-label="Toggle light or dark theme">◐</button></header>
-<main id="app" tabindex="-1"></main>
-<footer>© F SOCIETY. Educational project. Everything runs in your browser; nothing is sent anywhere. Historical ciphers here are not secure.</footer>
+<header><span class="logo" data-a="go" data-v="home"><i>F</i>SOCIETY</span><nav id="nav" aria-label="Main"></nav><button class="btn" data-a="go" data-v="lab">Open Lab</button></header>
+<main id="app"></main>
 <script>
-const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const A="ABCDEFGHIJKLMNOPQRSTUVWXYZ",md=(x,m=26)=>((x%m)+m)%m,S=crypto.subtle,TE=new TextEncoder,TD=new TextDecoder("utf-8",{fatal:true});
-const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
-const unhex=h=>{h=h.replace(/\s/g,"");if(!h||h.length%2||/[^0-9a-f]/i.test(h))throw Error("Expected an even-length hex string.");return Uint8Array.from(h.match(/../g),x=>parseInt(x,16))};
-const kl=k=>k.toUpperCase().replace(/[^A-Z]/g,"");
-/* ---------- data ---------- */
-const AL=[
-{id:"vig",s:"Vigenère",n:"Vigenère Cipher",k:1553,dt:"1553",b:"Each letter is shifted by the matching letter of a repeating keyword. The key is letters only.",p:"Hide letter frequencies by using a different shift for each letter, driven by a keyword.",how:["Write the keyword under the message, repeating it.","Turn each letter into a number, A = 0 to Z = 25.","Add the key letter’s number to the message letter, mod 26.","Turn the result back into a letter.","To decrypt, subtract instead of add."]},
-{id:"jef",s:"Jefferson Disk",n:"Jefferson Disk",k:1795,dt:"c. 1795",b:"Disks with shuffled alphabets. The disk order and the row offset are the key. Letters only.",p:"Encipher messages mechanically, with a different alphabet at every letter position.",how:["Each disk carries a shuffled alphabet of 26 letters.","Put the disks on a spindle in the secret order.","Rotate each disk to show one message letter on a line.","Read the letter a chosen number of rows away. That is the ciphertext.","To decrypt, line up the ciphertext and read the same offset back."]},
-{id:"otp",s:"One-Time Pad",n:"One-Time Pad",k:1882,dt:"1882–1917",b:"XORs your message with a random key as long as the message. Encrypt makes a new key every time; keep it to decrypt.",p:"Secure telegraph and teleprinter traffic. Shannon later proved it gives perfect secrecy if the key is random, as long as the message and never reused.",how:["Turn the message into bytes.","Make a random key of the same length.","XOR each message byte with the key byte.","Send the ciphertext and share the key by a safe route.","XOR again with the same key to decrypt. Never reuse a key."]},
-{id:"hill",s:"Hill",n:"Hill Cipher",k:1929,dt:"1929",b:"Multiplies blocks of letters by a key matrix mod 26. Use 4 letters (2×2) or 9 letters (3×3); the matrix must be invertible.",p:"Show that algebra (matrices) can encrypt several letters at once.",how:["Choose a square key matrix, for example 2×2.","Turn letters into numbers and group them into blocks.","Multiply each block by the matrix, mod 26.","Turn the numbers back into letters.","To decrypt, multiply by the inverse matrix. It exists only if gcd(determinant, 26) = 1."]},
-{id:"rsa",s:"RSA",n:"RSA",k:1977,dt:"1977–78",b:"Encrypt with a public key, decrypt with a private key. Generate a key pair first. The toy mode shows the math with tiny numbers.",p:"Let two people communicate securely without first sharing a secret key.",how:["Pick two large primes p and q and compute n = p × q.","Choose a public exponent e and compute the private exponent d.","Encrypt with the public key: c = mᵉ mod n.","Decrypt with the private key: m = cᵈ mod n.","Real use adds OAEP padding, as this lab does."]},
-{id:"aes",s:"AES",n:"AES",k:2001,dt:"2001",b:"Modern encryption (AES-256-GCM) with a 64-hex-character key. Any change to the ciphertext makes decryption fail.",p:"Become the standard for fast, secure shared-key encryption, replacing DES.",how:["Make a random 256-bit key.","Make a fresh random nonce for every message.","Encrypt in 16-byte blocks through 14 rounds, in counter mode.","GCM adds a tag that authenticates the data.","On decryption the tag is checked first. Any change makes it fail."]},
-{id:"sha",s:"SHA-2",n:"SHA-2 (SHA-256 / SHA-512)",k:2002,dt:"2002",b:"Turns any text into a fixed-size fingerprint. It is one-way: a hash cannot be decrypted.",p:"Give data a standard fingerprint, so changes can be detected.",how:["Pad the message to a whole number of blocks.","Split it into 512-bit (SHA-256) or 1024-bit (SHA-512) blocks.","Mix each block into a running state over 64 or 80 rounds.","The final state is the digest: 256 or 512 bits.","There is no decryption, and a one-bit change alters about half the output."]},
-{id:"rail",s:"Rail Fence",n:"Rail Fence Cipher",k:9999,dt:"Unknown date",b:"Writes the text in a zigzag across several rails and reads it row by row. Choose the number of rails.",p:"A simple way to learn transposition: rearrange the letters without changing them.",how:["Pick the number of rails.","Write the letters diagonally down and up across the rails.","Read each rail from left to right, top rail first.","To decrypt, rebuild the same zigzag and refill it row by row."]}];
-const G=id=>AL.find(a=>a.id==id);
-/* ---------- algorithms ---------- */
-/* Every method below starts with a comment that explains it in plain words.
-   The old ciphers are written as plainly as possible: simple loops, no tricks. */
-
-/* VIGENÈRE CIPHER (1553)
-   Idea: shift each letter forward by a different amount. The amounts come from a keyword that repeats.
-   Encrypt: new letter = (letter + key letter) mod 26      Decrypt: new letter = (letter - key letter) mod 26
-   Example with key LEMON: A + L = L, T + E = X, T + M = F  (so ATT... becomes LXF...) */
-function vig(text,key,decrypt){
- key=kl(key);                                   // keep only the letters A-Z of the key
- if(key.length==0)throw Error("Key must contain at least one letter A–Z.");
- let out="",used=0;                             // used = how many letters we have shifted so far
- const steps=["Key repeats under the letters (non-letters are kept as they are):"];
- for(let i=0;i<text.length;i++){
-  const ch=text[i],upper=ch.toUpperCase(),n=A.indexOf(upper);     // n = number of the letter, A=0 ... Z=25
-  if(n<0){out+=ch;continue}                     // not a letter: copy it unchanged
-  const keyLetter=key[used%key.length],shift=A.indexOf(keyLetter); // % makes the key repeat
-  let m=decrypt?n-shift:n+shift;                // move forward to encrypt, backward to decrypt
-  m=((m%26)+26)%26;                             // wrap around the alphabet, never below 0
-  used++;
-  out+=(ch==upper)?A[m]:A[m].toLowerCase();     // keep the original upper or lower case
-  if(used<=8)steps.push(`${upper} (${n}) ${decrypt?"−":"+"} ${keyLetter} (${shift}) mod 26 = ${A[m]} (${m})`);
- }
- return[out,steps]}
-
-/* RAIL FENCE CIPHER (origin unknown)
-   Idea: do not change the letters, only move them. Write the text in a zigzag across N rows (rails),
-   then read the rows one after another: all of rail 1, then rail 2, and so on.
-   Decrypt: build the same zigzag shape, put the cipher text back into it row by row, then read it in zigzag order.
-   Example, 3 rails:  W . . . E . . . C      reads as  WEC  RLTE ...   */
-function rail(text,n,decrypt){
- n=+n;const L=[...text];                        // L = list of characters
- if(L.length<2)throw Error("Enter at least 2 characters.");
- const rows=[];let r=0,dir=1;                   // rows[i] = which rail position i falls on
- for(let i=0;i<L.length;i++){
-  rows.push(r);
-  if(r==0)dir=1;                                // at the top: go down
-  if(r==n-1)dir=-1;                             // at the bottom: go up
-  r+=dir;
- }
- const order=[];                                // positions listed rail by rail: this is the reading order
- for(let k=0;k<n;k++)for(let i=0;i<L.length;i++)if(rows[i]==k)order.push(i);
- const out=[];
- if(!decrypt){for(let k=0;k<order.length;k++)out.push(L[order[k]])}   // encrypt: read rail by rail
- else{for(let k=0;k<order.length;k++)out[order[k]]=L[k]}               // decrypt: put each letter back in place
- const plain=decrypt?out:L;
- const steps=["Zigzag of the plaintext, "+n+" rails (rail 1 on top); read row by row to encrypt:"];
- for(let k=0;k<n;k++){const line=[];for(let i=0;i<plain.length;i++)line.push(rows[i]==k?(plain[i]==" "?"_":plain[i]):"·");steps.push(line.join(" "))}
- return[out.join(""),steps]}
-
-/* HILL CIPHER (1929)
-   Idea: encrypt several letters at once with a square table of numbers (a matrix).
-   Letters become numbers (A=0 ... Z=25). Each block of letters is multiplied by the key matrix, then mod 26.
-   Example 2x2 block: [c1, c2] = [[a, b], [c, d]] x [p1, p2]  ->  c1 = a*p1 + b*p2, c2 = c*p1 + d*p2 (all mod 26)
-   Decrypt: multiply by the INVERSE matrix. It exists only if gcd(determinant, 26) = 1, so some keys are rejected. */
-function det(M){                                // determinant of a 2x2 or 3x3 matrix
- if(M.length==2)return M[0][0]*M[1][1]-M[0][1]*M[1][0];
- return M[0][0]*(M[1][1]*M[2][2]-M[1][2]*M[2][1])-M[0][1]*(M[1][0]*M[2][2]-M[1][2]*M[2][0])+M[0][2]*(M[1][0]*M[2][1]-M[1][1]*M[2][0]);
-}
-function adjugate(M){                           // the matrix of cofactors, flipped over its diagonal
- if(M.length==2)return[[M[1][1],-M[0][1]],[-M[1][0],M[0][0]]];
- const R=[];
- for(let i=0;i<3;i++){R.push([]);for(let j=0;j<3;j++){
-  const rows=[0,1,2].filter(x=>x!=j),cols=[0,1,2].filter(x=>x!=i);   // the 2x2 left after removing row j and column i
-  const d=M[rows[0]][cols[0]]*M[rows[1]][cols[1]]-M[rows[0]][cols[1]]*M[rows[1]][cols[0]];
-  R[i].push(((i+j)%2==1?-1:1)*d);
- }}
- return R;
-}
-function hill(text,key,decrypt){
- key=kl(key);const n=Math.sqrt(key.length);     // 4 letters -> 2x2, 9 letters -> 3x3
- if(n!=2&&n!=3)throw Error("Key must be 4 letters (2×2) or 9 letters (3×3).");
- const M=[];                                    // 1. key letters -> key matrix, filled row by row
- for(let r=0;r<n;r++){M.push([]);for(let c=0;c<n;c++)M[r].push(A.indexOf(key[r*n+c]))}
- const dt=md(det(M));let inv=0;                 // 2. find x with (det * x) mod 26 = 1
- for(let x=1;x<26;x++)if(dt*x%26==1)inv=x;
- if(inv==0)throw Error(`Key matrix is not invertible mod 26: det = ${dt}, and gcd(${dt}, 26) is not 1. Choose another key.`);
- let K=M;                                       // 3. decrypting uses inverse = inv(det) x adjugate, mod 26
- if(decrypt){K=adjugate(M);for(let r=0;r<n;r++)for(let c=0;c<n;c++)K[r][c]=md(K[r][c]*inv)}
- const v=[];                                    // 4. message letters -> numbers
- for(const ch of text.toUpperCase())if(A.includes(ch))v.push(A.indexOf(ch));
- if(v.length==0)throw Error("Enter some letters.");
- if(decrypt){if(v.length%n!=0)throw Error("Ciphertext length must be a multiple of "+n+".")}
- else{while(v.length%n!=0)v.push(23)}           // pad the last block with X (=23)
- let out="";                                    // 5. multiply every block by the matrix
- for(let i=0;i<v.length;i+=n)for(let r=0;r<n;r++){
-  let sum=0;for(let c=0;c<n;c++)sum+=K[r][c]*v[i+c];
-  out+=A[md(sum)];
- }
- const first=[];for(let r=0;r<n;r++)first.push(A.indexOf(out[r]));
- return[out,[`Key matrix (mod 26): ${JSON.stringify(M)}`,`det = ${dt}; inverse of det mod 26 = ${inv}`,decrypt?`Inverse matrix: ${JSON.stringify(K)}`:"Short final blocks are padded with X.",`First block: ${JSON.stringify(K)} × [${v.slice(0,n)}] mod 26 = [${first}]`]]}
-
-/* JEFFERSON DISK (about 1795)
-   Idea: a stack of disks on a spindle, each with its own mixed alphabet around the rim. Put the disks in a
-   secret order, turn them so your message reads along one line, then copy any OTHER line as the cipher text.
-   Here: letter number i uses disk (i mod number of disks). Find the letter on that disk, move OFFSET places
-   along the disk, and write down what you land on. Decrypt moves the same number of places back.
-   The ten disk alphabets are built from keywords to keep the code simple; real wheels used hand-made scrambles. */
-const WORDS=["JEFFERSON","MONTICELLO","VIRGINIA","LIBERTY","DECLARATION","PHILADELPHIA","CIPHER","WHEEL","SECRET","INDEPENDENCE"];
-const DISKS=[];
-for(const w of WORDS){let d="";for(const ch of w+A)if(!d.includes(ch))d+=ch;DISKS.push(d)}   // keyword first, then the rest
-function jef(text,key,decrypt,offset){
- const order=[];                                // the key: which disk goes where, e.g. 3 1 4 7 0 9
- for(const ch of key)if(ch>="0"&&ch<="9")order.push(+ch);
- if(order.length<2||new Set(order).size!=order.length)throw Error("Key: list 2–10 different disk numbers from 0 to 9, e.g. 3 1 4 7 0 9.");
- const letters=kl(text);
- if(letters.length==0)throw Error("Enter some letters.");
- offset=+offset;let out="";
- const steps=["The 10 disk alphabets are fixed; the secret is the disk order plus the row offset:"];
- for(let i=0;i<letters.length;i++){
-  const diskNumber=order[i%order.length],disk=DISKS[diskNumber];
-  const pos=disk.indexOf(letters[i]);           // where the letter sits on its disk
-  const newPos=md(pos+(decrypt?-offset:offset));// turn forward (encrypt) or back (decrypt), wrapping around
-  out+=disk[newPos];
-  if(i<6)steps.push(`Disk ${diskNumber}: ${disk}  ${letters[i]} → ${decrypt?"−":"+"}${offset} rows → ${disk[newPos]}`);
- }
- return[out,steps]}
-
-/* ONE-TIME PAD (Miller 1882, Vernam 1917)
-   Idea: mix every byte of the message with one random key byte using XOR (matching bits give 0, different bits give 1).
-   The key must be truly random, as long as the message, kept secret, and NEVER used twice.
-   Encrypt: cipher byte = message byte XOR key byte      Decrypt: message byte = cipher byte XOR the same key byte
-   Used correctly it gives perfect secrecy; reuse a key and it breaks. This lab makes a NEW key for every encryption. */
-function otp(text,key,decrypt){
- if(!decrypt){
-  const bytes=TE.encode(text);                  // message -> bytes
-  if(bytes.length==0)throw Error("Enter a message.");
-  const k=crypto.getRandomValues(new Uint8Array(bytes.length));    // fresh random key, same length
-  const c=new Uint8Array(bytes.length);
-  for(let i=0;i<bytes.length;i++)c[i]=bytes[i]^k[i];               // XOR each byte
-  return[hex(c),["A fresh random key was generated for this message: "+hex(k),"Ciphertext = plaintext XOR key, byte by byte. Store the key safely and never reuse it."],hex(k)];
- }
- const c=unhex(text),k=unhex(key);
- if(c.length!=k.length)throw Error(`Key length (${k.length} bytes) must equal ciphertext length (${c.length} bytes).`);
- const p=new Uint8Array(c.length);
- for(let i=0;i<c.length;i++)p[i]=c[i]^k[i];                        // XOR with the same key undoes it
- try{return[TD.decode(p),["Plaintext = ciphertext XOR key."]]}
- catch{throw Error("The result is not valid UTF-8, so the key is probably wrong.")}}
-
-/* AES-256-GCM (Rijndael 1998, standard 2001)
-   Idea: scramble data with a 256-bit secret key through 14 rounds of substitution and mixing. GCM mode adds a
-   "tag" that proves nothing was changed. The same key encrypts and decrypts.
-   Our output, in hex: nonce (12 bytes) + ciphertext + tag (16 bytes). A new random nonce is used for every message.
-   This runs on the browser's built-in crypto: never write AES yourself for real use. */
-async function aes(text,keyHex,decrypt){
- let keyBytes;
- if(keyHex.trim()==""&&!decrypt)keyBytes=crypto.getRandomValues(new Uint8Array(32));   // no key given: make one
- else keyBytes=unhex(keyHex);
- if(keyBytes.length!=32)throw Error("AES-256 needs a 32-byte key (64 hex characters). Use Generate key.");
- const key=await S.importKey("raw",keyBytes,"AES-GCM",false,["encrypt","decrypt"]);
- if(!decrypt){
-  const nonce=crypto.getRandomValues(new Uint8Array(12));
-  const sealed=new Uint8Array(await S.encrypt({name:"AES-GCM",iv:nonce},key,TE.encode(text)));   // ciphertext + tag
-  return[hex(nonce)+hex(sealed),["Fresh random 96-bit nonce: "+hex(nonce),`Ciphertext ${sealed.length-16} bytes + 128-bit tag ${hex(sealed.slice(-16))}`,"Output = nonce ‖ ciphertext ‖ tag. A new nonce is drawn for every encryption."],hex(keyBytes)];
- }
- const all=unhex(text);
- if(all.length<28)throw Error("Too short: a 12-byte nonce and 16-byte tag are required.");
- try{                                           // the tag is checked first; a change makes this fail
-  const plain=await S.decrypt({name:"AES-GCM",iv:all.slice(0,12)},key,all.slice(12));
-  return[TD.decode(plain),["The authentication tag was verified before any plaintext was released."]];
- }catch{throw Error("Authentication failed: wrong key, or the nonce, ciphertext or tag was modified. No plaintext released.")}}
-
-/* RSA (1977)
-   Idea: two different keys. The PUBLIC key locks a message (anyone may have it); only the PRIVATE key unlocks it.
-   It rests on a one-way trick: multiplying two big primes is easy, splitting the product back apart is not.
-   Toy mode shows the math with tiny numbers: n = 61 x 53 = 3233, public e = 17, private d = 2753.
-     encrypt: c = m^e mod n        decrypt: m = c^d mod n
-   Secure mode uses the browser's RSA-OAEP with SHA-256 (2048-bit). Never write real RSA yourself. */
-let RK=null;                                    // the key pair lives only in memory
-function power(base,exp,mod){let r=1n;for(let i=0n;i<exp;i++)r=(r*base)%mod;return r}   // base^exp mod mod, by repeated multiplying
-async function genRSA(){
- RK=await S.generateKey({name:"RSA-OAEP",modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"},false,["encrypt","decrypt"]);
- return btoa(String.fromCharCode(...new Uint8Array(await S.exportKey("spki",RK.publicKey))));   // only the public key is shown
-}
-async function rsa(text,key,decrypt,mode){
- if(mode=="toy"){
-  let m;try{m=BigInt(text.trim())}catch{throw Error("Enter a whole number from 0 to 3232.")}
-  if(text.trim()==""||m<0n||m>=3233n)throw Error("Enter a whole number from 0 to 3232.");
-  const r=power(m,decrypt?2753n:17n,3233n);
-  return[String(r),["p = 61, q = 53 → n = 3233, φ(n) = 3120, e = 17, d = 2753 (17 × 2753 ≡ 1 mod 3120)",decrypt?`m = c^d mod n = ${m}^2753 mod 3233 = ${r}`:`c = m^e mod n = ${m}^17 mod 3233 = ${r}`,"Toy numbers only: n factors instantly. Never use this for real data."]];
- }
- if(!RK)throw Error("Generate a key pair first.");
- if(!decrypt){
-  const bytes=TE.encode(text);
-  if(bytes.length>190)throw Error("RSA-2048 with OAEP/SHA-256 holds at most 190 bytes; this input has "+bytes.length+".");
-  const c=await S.encrypt({name:"RSA-OAEP"},RK.publicKey,bytes);   // locked with the PUBLIC key
-  return[hex(c),["Encrypted with the PUBLIC key (RSA-OAEP, SHA-256, 2048-bit); output is 256 bytes.","OAEP padding is random, so the same message encrypts differently each time."]];
- }
- try{
-  const p=await S.decrypt({name:"RSA-OAEP"},RK.privateKey,unhex(text));   // unlocked with the PRIVATE key
-  return[TD.decode(p),["Decrypted with the PRIVATE key held in this page’s memory. It is never displayed or exported."]];
- }catch{throw Error("Decryption failed: wrong key pair, or the ciphertext was modified.")}}
-
-/* SHA-2: SHA-256 and SHA-512 (2002)
-   Idea: this is NOT encryption. It squeezes any text into a fixed-size fingerprint (256 or 512 bits).
-   Same text always gives the same fingerprint; change one letter and the fingerprint changes completely
-   (the avalanche effect). It is one-way: there is no way to decrypt a hash.
-   This runs on the browser's built-in SHA-2. */
-async function sha(text,key,decrypt,which){
- const bytes=TE.encode(text),bits=which=="SHA-512"?512:256;
- const d256=new Uint8Array(await S.digest("SHA-256",bytes));
- const d512=new Uint8Array(await S.digest("SHA-512",bytes));
- const chars=[...text],last=chars.pop()||"a";                       // avalanche demo: nudge the last character
- const changed=chars.join("")+String.fromCodePoint(last.codePointAt(0)^1);
- const other=new Uint8Array(await S.digest("SHA-256",TE.encode(changed)));
- let diff=0;                                                        // count the bits that differ
- for(let i=0;i<32;i++)for(let k=0;k<8;k++)if(((d256[i]>>k)&1)!=((other[i]>>k)&1))diff++;
- VZ=bitg(d256,other);
- return[hex(which=="SHA-512"?d512:d256),[`${which}: ${bits} bits = ${bits/8} bytes = ${bits/4} hex characters`,"SHA-256: "+hex(d256),"SHA-512: "+hex(d512),`Avalanche: changing the last character to “${changed.slice(-1)}” flips ${diff} of 256 SHA-256 bits (${(diff/2.56).toFixed(1)}%; about 50% is expected).`,"There is no decrypt operation: a hash discards information. Store passwords with Argon2id, not a bare SHA digest."]]}
-/* ---------- visuals ---------- */
-const LT=s=>[...s.toUpperCase()].filter(c=>A.includes(c)),cl=(c,t)=>`<span class="c ${c}">${t}</span>`;
-const rw=(l,a,c="",g=0)=>`<div class="r"><i>${l}</i>${a.map((t,i)=>cl(c,t)+(g&&(i+1)%g==0?"<s></s>":"")).join("")}</div>`;
-const bitg=(a,b)=>{let h="";a.forEach((v,i)=>{for(let k=7;k>=0;k--){const x=v>>k&1;h+=`<b class="${x!=(b[i]>>k&1)?"df":x?"on":""}"></b>`}});return`<div class="bm">${h}</div><p class="mu">Each square is one bit of the SHA-256 digest. Red squares flipped when the last character of the input changed.</p>`};
-function viz(c,d,ip,ky,out,st){const a=LT(d?out:ip).slice(0,24),b=LT(d?ip:out).slice(0,24),k=kl(ky);
- if(c=="vig"&&k)return`<div class="tp">${rw("plain",a)+rw("key",a.map((_,i)=>k[i%k.length]),"ck")+rw("cipher",b,"cc")}</div>`;
- if(c=="jef"){const o=ky.replace(/\D/g,"");return`<div class="tp">${rw("plain",a)+rw("disk",a.map((_,i)=>o[i%o.length]),"ck")+rw("cipher",b,"cc")}</div>`}
- if(c=="hill"){const n=Math.sqrt(k.length);return`<div class="tp">${rw("plain",a,"",n)+rw("cipher",b,"cc",n)}</div>`}
- if(c=="rail")return`<div class="tp">${st.slice(1).map((l,i)=>`<div class="r"><i>rail ${i+1}</i>${l.split(" ").map(t=>cl(t=="·"?"cd":"cp",t=="·"?"":t)).join("")}</div>`).join("")}</div>`;
- if(c=="sha")return VZ;
- const h=d?ip:out;if(!/^([0-9a-f]{2}){2,}$/i.test(h.trim())||(c=="rsa"&&$("#op").value=="toy"))return"";const U=unhex(h),n=U.length;
- return`<div class="bm">${[...U.slice(0,160)].map((v,i)=>`<b style="background:hsl(${v*1.4|0} 65% 46%)"${c=="aes"&&i<12?' class="n"':c=="aes"&&i>=n-16?' class="t"':""}></b>`).join("")}</div><p class="mu">Each square is one byte of the ${d?"ciphertext":"output"}, colored by its value${c=="aes"?"; gold outline = nonce, red outline = authentication tag":""}.</p>`}
-/* ---------- app ---------- */
-const app=$("#app"),V={};let cur="vig",last="",VZ="",lc="";
-$("#nav").innerHTML=[["lab","Lab"],["learn","Learn"],["history","History"]].map(n=>`<a href="#${n[0]}">${n[1]}</a>`).join("");
-function route(){const h=location.hash.slice(1),v=V[h]?h:"lab";V[v]();$$("#nav a").forEach(a=>a.setAttribute("aria-current",a.hash=="#"+v?"page":"false"));scrollTo(0,0);app.focus({preventScroll:true})}
-addEventListener("hashchange",route);
-$("#th").onclick=()=>{const r=document.documentElement,c=r.dataset.theme||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");r.dataset.theme=c=="dark"?"light":"dark"};
-const CFG={vig:{f:vig,kp:"Keyword, e.g. LEMON",ex:["Attack at dawn!","LEMON"]},otp:{f:otp,kp:"Hex key (filled in on encrypt)",ex:["Meet me at noon",""]},hill:{f:hill,kp:"4 letters (2×2) or 9 letters (3×3)",ex:["ACT","GYBNQKURP"]},
- rsa:{f:rsa,kp:"Key pair is held in memory",o:[["oaep","OAEP-SHA256, 2048-bit (secure)"],["toy","Toy numbers (insecure demo)"]],ex:["Hello, F SOCIETY",""]},aes:{f:aes,kp:"64 hex characters (empty = new key)",ex:["Attack at dawn",""]},
- rail:{f:(t,k,d,o)=>rail(t,o,d),kp:"Not used: choose the rails",o:[2,3,4,5,6].map(n=>[n,n+" rails"]),ex:["WE ARE DISCOVERED FLEE AT ONCE","",3]},
- jef:{f:jef,kp:"Disk order, e.g. 3 1 4 7 0 9",o:Array.from({length:25},(_,i)=>[i+1,"Row offset +"+(i+1)]),ex:["MEET AT DAWN","3 1 4 7 0 9",5]},sha:{f:sha,kp:"Not used: hashes have no key",o:[["SHA-256","SHA-256"],["SHA-512","SHA-512"]],ex:["abc","","SHA-256"]}};
-const say=(ok,m)=>{const s=$("#st");s.className=ok?"ok":"no";s.textContent=m};
-function setAlg(){const c=CFG[cur];$("#viz").innerHTML="";$("#al").value=cur;$("#br").textContent=G(cur).b;$("#ky").placeholder=c.kp;$("#ky").value=c.ex[1];$("#in").value=c.ex[0];const o=$("#op");o.innerHTML=(c.o||[]).map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("");if(c.ex[2]!=null)o.value=c.ex[2];
- $("#ol").hidden=!c.o;$("#b1").textContent=cur=="sha"?"Hash":"Encrypt";$("#b2").hidden=cur=="sha";$("#bg").hidden=!(cur=="aes"||cur=="rsa");$("#bt").hidden=cur!="aes";$("#out").value="";$("#steps").textContent="";say(0,"")}
-async function go(d){try{const r=await CFG[cur].f($("#in").value,$("#ky").value,d,$("#op").value);$("#out").value=last=r[0];$("#steps").textContent=r[1].join("\n");if(r[2])$("#ky").value=r[2];try{$("#viz").innerHTML=viz(cur,d,$("#in").value,$("#ky").value,r[0],r[1])}catch{}say(1,(d?"Decryption":cur=="sha"?"Hashing":"Encryption")+" succeeded.")}catch(e){$("#out").value="";$("#steps").textContent="";$("#viz").innerHTML="";say(0,e.message)}}
-V.lab=()=>{app.innerHTML=`<section class="w"><label>Method<select id="al">${AL.map(a=>`<option value="${a.id}">${a.n}</option>`).join("")}</select></label><p class="brief" id="br"></p>
- <label>Input<textarea id="in" rows="3"></textarea></label><div class="row"><label>Key<input id="ky" autocomplete="off" spellcheck="false"></label><label id="ol">Setting<select id="op"></select></label></div>
- <div class="row"><button id="b1">Encrypt</button><button id="b2" class="g">Decrypt</button><button id="bg" class="g">Generate key</button><button id="bt" class="g">Tamper test</button><button id="bx" class="g">Example</button><button id="bc" class="g">Copy</button><button id="bk" class="g">Clear</button></div>
- <div id="st" role="status"></div><label>Output<textarea id="out" rows="3" readonly></textarea></label><div id="viz"></div><details><summary>Details</summary><pre id="steps"></pre></details></section>`;
- setAlg();$("#al").onchange=()=>{cur=$("#al").value;setAlg()};$("#b1").onclick=()=>go(0);$("#b2").onclick=()=>go(1);$("#bx").onclick=setAlg;
- $("#bk").onclick=()=>{$("#viz").innerHTML="";$("#in").value=$("#out").value="";$("#steps").textContent="";say(0,"")};
- $("#bc").onclick=()=>navigator.clipboard.writeText($("#out").value).then(()=>say(1,"Output copied."),()=>say(0,"Copy was blocked by the browser."));
- $("#bg").onclick=async()=>{try{if(cur=="aes"){$("#ky").value=hex(crypto.getRandomValues(new Uint8Array(32)));say(1,"New 256-bit key generated.")}else{const p=await genRSA();$("#steps").textContent="Public key (SPKI, base64), safe to share:\n"+p+"\nThe private key stays in memory and is never shown.";say(1,"New 2048-bit RSA key pair generated.")}}catch(e){say(0,e.message)}};
- $("#bt").onclick=async()=>{if(!last)return say(0,"Encrypt something first, then run the tamper test.");const p=30,h=last.slice(0,p)+(parseInt(last[p],16)^1).toString(16)+last.slice(p+1);try{await aes(h,$("#ky").value,1);say(0,"Unexpected: the tampered data was accepted.")}catch(e){say(1,"Tamper test passed. One flipped bit was rejected: "+e.message)}}};
-V.learn=()=>{app.innerHTML=`<section class="w"><h1>Learn</h1><p class="mu">Choose a method to see how it works.</p><div id="chs"></div><div id="how"></div></section>`;
- const d=()=>{$("#chs").innerHTML=AL.map(a=>`<button class="ch g" data-i="${a.id}" aria-pressed="${a.id==lc}">${a.s}</button>`).join("");$$(".ch").forEach(b=>b.onclick=()=>{lc=b.dataset.i;d()});
-  const a=G(lc);$("#how").innerHTML=a?`<h2>${a.n}</h2><ol class="st">${a.how.map(x=>`<li>${x}</li>`).join("")}</ol><a class="btn" href="#lab" data-id="${a.id}">Try it in the lab</a>`:"";$$("[data-id]").forEach(e=>e.onclick=()=>cur=e.dataset.id)};d()};
-V.history=()=>{app.innerHTML=`<section class="w"><h1>History</h1><ul class="hl">${[...AL].sort((a,b)=>a.k-b.k).map(a=>`<li><b>${a.dt}</b><div><strong>${a.n}</strong><br>${a.p}</div></li>`).join("")}</ul></section>`};
-route();setTimeout(()=>$("#ld").classList.add("gone"),600);
+const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ',$=s=>document.querySelector(s),mod=(n,m)=>((n%m)+m)%m,sub=crypto.subtle,LOG=[],lg=s=>LOG.push(s);let VIZ='',KP=null;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let PR={theme:'dark',motion:true,def:'caesar',edu:true,...store.get('fs_prefs',{})};
+const E8=new TextEncoder(),D8=new TextDecoder('utf-8',{fatal:true}),rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const hex=u=>[...u].map(b=>b.toString(16).padStart(2,'0')).join('');
+const unhex=s=>{s=s.replace(/\s/g,'');if(!/^([0-9a-f]{2})*$/i.test(s))throw Error('Hex must use only 0-9 and a-f, in pairs.');return Uint8Array.from(s.match(/../g)||[],h=>parseInt(h,16))};
+const b64=u=>btoa(Array.from(u,c=>String.fromCharCode(c)).join('')),unb64=s=>{try{return Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0))}catch{throw Error('That is not valid Base64.')}};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+/* ---------- algorithm data (shared by Home, Algorithms, Compare, History, Lab) ---------- */
+const P=(k,l,v,o)=>({k,l,v,o});
+const ALGOS=[
+{id:'sha',n:'SHA-2 (SHA-256 / SHA-512)',ab:'SHA-2',c:'Cryptographic hash',g:'hash',o:'Designed by the NSA, published by NIST',y:2001,yl:'2001–2002 (NIST FIPS 180-2)',pu:'Integrity checks, fingerprints, signatures',k:'None',rv:'No. One-way: a hash cannot be decrypted',h:'The message is padded, split into blocks and mixed through 64 (SHA-256) or 80 (SHA-512) rounds of bit operations. The output has a fixed size whatever the input.',f:'SHA-256 digest = 256 bits; SHA-512 digest = 512 bits',w:'Fast, so a bare hash is a poor way to store passwords. Plain SHA-2 is vulnerable to length-extension; use HMAC or SHA-3 where that matters.',m:'Yes, as a hash. It is not encryption.',u:'Use for integrity and signatures. For passwords use Argon2, scrypt or PBKDF2.',d:'Turns any text into a fixed-size fingerprint. It is a hash, not encryption, so there is no decrypt.',ex:'F Society',p:[P('v','Variant','256',[['256','SHA-256'],['512','SHA-512']])]},
+{id:'aes',n:'Advanced Encryption Standard (AES-GCM)',ab:'AES',c:'Modern symmetric encryption',g:'sym',o:'Rijndael by Joan Daemen and Vincent Rijmen; NIST standard',y:2001,yl:'2001 (NIST FIPS 197)',pu:'Encrypting data at rest and in transit',k:'128, 192 or 256-bit secret key (or a password run through PBKDF2)',rv:'Yes',h:'A block cipher on 128-bit blocks. GCM mode turns it into a stream and adds an authentication tag, so any change to the ciphertext is detected. Each message needs a fresh random 96-bit nonce.',f:'Key size 128/192/256 bits; block 128 bits; GCM tag 128 bits',w:'Never reuse a nonce with the same key. Weak passwords stay weak even with PBKDF2.',m:'Yes',u:'Standard choice. Alternative: ChaCha20-Poly1305.',d:'Authenticated encryption with a password (PBKDF2) or a raw hex key. A random salt and nonce are made for every message.',ex:'Meet me at the library at noon.',p:[P('bits','Key size','256',[['128','AES-128'],['192','AES-192'],['256','AES-256']]),P('mode','Key type','pw',[['pw','Password (PBKDF2)'],['raw','Raw hex key']]),P('key','Password or hex key','correct horse battery staple')]},
+{id:'rsa',n:'Rivest–Shamir–Adleman (RSA-OAEP)',ab:'RSA',c:'Modern asymmetric encryption',g:'asym',o:'Rivest, Shamir and Adleman at MIT. Clifford Cocks found an equivalent at GCHQ in 1973 (classified until 1997)',y:1977,yl:'1977 (published 1978)',pu:'Key exchange, digital signatures, small secrets',k:'Public key to encrypt, private key to decrypt',rv:'Yes',h:'The public key is n = p·q with a public exponent e. Encrypting computes c = mᵉ mod n; only the private exponent d, which needs the factors of n, reverses it. OAEP padding makes it safe.',f:'c = m^e mod n;  m = c^d mod n',w:'Can only encrypt a few hundred bytes. Slow. Needs 2048 bits or more. Broken by large quantum computers.',m:'Yes with 2048+ bits and OAEP, but new designs often prefer elliptic curves.',u:'Real systems encrypt data with AES and wrap the AES key with RSA (hybrid encryption).',d:'2048-bit RSA-OAEP. The private key is created in your browser and never leaves it. Signatures are a separate use of RSA, not shown here.',ex:'Short secret',p:[]},
+{id:'hill',n:'Hill Cipher',ab:'Hill',c:'Classical cipher',g:'classic',o:'Lester S. Hill',y:1929,yl:'1929',pu:'First practical use of linear algebra in a cipher',k:'Invertible 2×2 matrix mod 26 (this lab)',rv:'Yes',h:'Letters become numbers 0–25. Each pair is multiplied by the key matrix mod 26. Decryption uses the inverse matrix.',f:'C = K·P mod 26;  P = K⁻¹·C mod 26',w:'Linear, so a few known plaintext pairs reveal the key.',m:'No',u:'Teaching only. Use AES.',d:'Encrypts letter pairs with a 2×2 key matrix. Non-letters are removed and odd text is padded with X.',ex:'HELP',p:[P('k','Matrix: a b c d','3 3 2 5')]},
+{id:'otp',n:'One-Time Pad (Vernam cipher)',ab:'OTP',c:'Classical cipher (perfect secrecy)',g:'classic',o:'Gilbert Vernam (AT&T, 1917) with Joseph Mauborgne; Claude Shannon proved perfect secrecy in 1949',y:1917,yl:'1917 (patented 1919)',pu:'Highest-secrecy messages when keys can be delivered safely',k:'Random key as long as the message, used once',rv:'Yes',h:'Each message byte is XORed with a key byte. If the key is truly random, secret, as long as the message and never reused, the ciphertext reveals nothing.',f:'C = P ⊕ K;  P = C ⊕ K',w:'Reusing a key leaks P1 ⊕ P2. Key distribution is as hard as the original problem. Vernam’s 1917 system used a repeating tape, which is not a true one-time pad.',m:'Secure only if every rule is kept. Rarely practical.',u:'Use AES-GCM in practice.',d:'Textbook pad on UTF-8 bytes. The key must match the message length and this lab refuses to reuse a key.',ex:'MEET AT NOON',p:[P('k','Key (hex). Use Generate','')]},
+{id:'vig',n:'Vigenère Cipher',ab:'Vigenère',c:'Classical cipher',g:'classic',o:'Described by Giovan Battista Bellaso in 1553; later misattributed to Blaise de Vigenère',y:1553,yl:'1553',pu:'Defeating simple frequency analysis',k:'A keyword',rv:'Yes',h:'Each letter is shifted by the matching letter of a repeating keyword, so one plaintext letter can become several ciphertext letters (polyalphabetic substitution).',f:'C = (P + K) mod 26;  P = (C − K) mod 26',w:'Broken in the 19th century by Kasiski examination and the index of coincidence.',m:'No',u:'Teaching only. Use AES.',d:'Shifts each letter by a repeating keyword. Case and punctuation are kept.',ex:'ATTACK AT DAWN',p:[P('k','Keyword','LEMON')]},
+{id:'caesar',n:'Caesar Cipher',ab:'Caesar',c:'Classical cipher',g:'classic',o:'Julius Caesar (reported by Suetonius)',y:-50,yl:'c. 1st century BC',pu:'Simple military secrecy',k:'A shift from 0 to 25',rv:'Yes',h:'Every letter moves a fixed number of places along the alphabet. Negative and large shifts wrap around mod 26.',f:'C = (P + k) mod 26;  P = (C − k) mod 26',w:'Only 25 useful keys, so brute force or frequency analysis breaks it instantly.',m:'No',u:'Teaching only. Use AES.',d:'Shifts every letter by a fixed amount. Case and punctuation are kept.',ex:'Attack at dawn!',p:[P('s','Shift','3')]},
+{id:'playfair',n:'Playfair Cipher',ab:'Playfair',c:'Classical cipher',g:'classic',o:'Charles Wheatstone, promoted by Lord Playfair',y:1854,yl:'1854',pu:'Field encryption in the 19th and early 20th centuries',k:'A keyword that fills a 5×5 square',rv:'Yes',h:'Text is split into letter pairs. Same row: take the letter to the right. Same column: take the letter below. Otherwise swap to the rectangle corners. I and J share one cell.',f:'Digraph substitution on a 5×5 key square',w:'Digraph frequency analysis and known-plaintext attacks break it.',m:'No',u:'Teaching only. Use AES.',d:'Encrypts letter pairs with a 5×5 square. J becomes I, repeated letters get an X filler, and the text is upper-cased.',ex:'HIDE THE GOLD',p:[P('k','Keyword','MONARCHY')]},
+{id:'affine',n:'Affine Cipher',ab:'Affine',c:'Classical cipher',g:'classic',o:'Generalisation of Caesar; no single documented inventor',y:null,yl:'No reliably documented date',pu:'Teaching modular arithmetic',k:'Two numbers a and b, with a coprime to 26',rv:'Yes',h:'Each letter x becomes ax + b mod 26. Decrypting needs the modular inverse of a.',f:'E(x) = (ax + b) mod 26;  D(y) = a⁻¹(y − b) mod 26',w:'Only 312 keys, and it is monoalphabetic, so frequency analysis works.',m:'No',u:'Teaching only. Use AES.',d:'Maps each letter by ax + b mod 26. The tool rejects values of a that cannot be reversed.',ex:'AFFINE CIPHER',p:[P('a','a','5'),P('b','b','8')]},
+{id:'rail',n:'Rail Fence Cipher',ab:'Rail Fence',c:'Classical cipher (transposition)',g:'classic',o:'Traditional transposition cipher; a form was used in the American Civil War',y:1861,yl:'c. 1860s (approximate)',pu:'Hand-made field cipher',k:'Number of rails',rv:'Yes',h:'The text is written diagonally in a zigzag over several rails, then read rail by rail. Letters are moved, not changed.',f:'Position order determined by the zigzag over n rails',w:'Few possible keys and letter frequencies stay the same.',m:'No',u:'Teaching only. Use AES.',d:'Rearranges letters in a zigzag. Every character, including spaces, is kept.',ex:'WE ARE DISCOVERED FLEE AT ONCE',p:[P('n','Rails','3')]}
+];
+const byId=id=>ALGOS.find(a=>a.id==id),GN={classic:'Classical',sym:'Symmetric',asym:'Asymmetric',hash:'Hash'};
+/* ---------- ciphers ---------- */
+/* Letter-by-letter shift used by Caesar, Affine and Vigenère; f maps (letter number, letter index) to a new number. */
+const shift=(t,f)=>{let i=0;return t.replace(/[a-z]/gi,c=>{const u=c<'a'?65:97,x=c.charCodeAt(0)-u,y=mod(f(x,i++),26),o=String.fromCharCode(u+y);if(LOG.length<12)lg(`${c} (${x}) → ${o} (${y})`);return o})};
+const inv26=a=>{for(let x=1;x<26;x++)if(a*x%26==1)return x;return 0};
+function rail(t,n,e){const L=[...t];if(!Number.isInteger(n)||n<2||n>=L.length)throw Error('Rails must be a whole number from 2 to one less than the text length.');let r=0,d=1;const R=L.map(()=>{const x=r;if(r==0)d=1;else if(r==n-1)d=-1;r+=d;return x}),ord=L.map((_,i)=>i).sort((a,b)=>R[a]-R[b]||a-b),o=[];
+e?ord.forEach(i=>o.push(L[i])):ord.forEach((i,j)=>o[i]=L[j]);const PT=e?L:o;VIZ=Array.from({length:n},(_,k)=>PT.map((c,i)=>R[i]==k?c:'·').join(' ')).join('\n');
+lg('Write the plaintext in a zigzag over '+n+' rails (see diagram).');lg('Read rail 1, then rail 2, and so on, to get the ciphertext. Decryption refills the same zigzag.');return o.join('')}
+function pf(t,key,e){const s=[...new Set((key+A).toUpperCase().replace(/J/g,'I').replace(/[^A-Z]/g,''))],pos=c=>{const i=s.indexOf(c);return[i/5|0,i%5]},L=t.toUpperCase().replace(/J/g,'I').replace(/[^A-Z]/g,''),d=[];
+if(e){for(let i=0;i<L.length;){let a=L[i],b=L[i+1];if(!b){b='X';i++}else if(a==b){b=a=='X'?'Q':'X';i++}else i+=2;d.push(a+b)}}else{if(L.length%2)throw Error('Playfair ciphertext needs an even number of letters.');for(let i=0;i<L.length;i+=2)d.push(L.slice(i,i+2))}
+const k=e?1:4;VIZ='Key square (I = J)\n'+[0,1,2,3,4].map(r=>s.slice(r*5,r*5+5).join(' ')).join('\n');lg('Digraphs: '+d.join(' ')+(e?'  (repeated letters and the odd last letter get a filler)':''));
+return d.map(p=>{const[r1,c1]=pos(p[0]),[r2,c2]=pos(p[1]);let o,rule;if(r1==r2){rule='same row';o=s[r1*5+(c1+k)%5]+s[r2*5+(c2+k)%5]}else if(c1==c2){rule='same column';o=s[((r1+k)%5)*5+c1]+s[((r2+k)%5)*5+c2]}else{rule='rectangle';o=s[r1*5+c2]+s[r2*5+c1]}lg(`${p} → ${o} (${rule})`);return o}).join('')}
+function hill(t,key,e){const m=key.trim().split(/[\s,]+/).map(Number);if(m.length!=4||m.some(x=>!Number.isInteger(x)))throw Error('Key needs four whole numbers: a b c d.');const[a,b,c,d]=m.map(x=>mod(x,26)),det=mod(a*d-b*c,26),iv=inv26(det);if(!iv)throw Error(`This matrix cannot be reversed mod 26: its determinant is ${det}, which must be coprime with 26.`);
+const M=e?[a,b,c,d]:[d,-b,-c,a].map(x=>mod(x*iv,26));let L=t.toUpperCase().replace(/[^A-Z]/g,'');if(L.length%2)L+='X';let o='';lg(`Key matrix [${M[0]} ${M[1]}; ${M[2]} ${M[3]}], determinant ${det}`);
+for(let i=0;i<L.length;i+=2){const x=L.charCodeAt(i)-65,y=L.charCodeAt(i+1)-65,r=mod(M[0]*x+M[1]*y,26),s=mod(M[2]*x+M[3]*y,26);o+=A[r]+A[s];lg(`${L[i]}${L[i+1]} = [${x},${y}] → [${r},${s}] = ${A[r]}${A[s]}`)}return o}
+const used=new Set();
+function otp(t,k,e){if(!k.trim())throw Error('Enter a key, or press Generate random key.');const K=unhex(k),m=e?E8.encode(t):unhex(t);if(K.length!=m.length)throw Error(`The key must be exactly as long as the message: message ${m.length} bytes, key ${K.length} bytes.`);
+if(e){if(used.has(hex(K)))throw Error('This key was already used in this session. Reusing a pad key breaks its security. Generate a new key.');used.add(hex(K))}
+const x=m.map((b,i)=>b^K[i]);lg('Message bytes: '+hex(m));lg('Key bytes:     '+hex(K));lg('XOR result:    '+hex(x));if(e)return hex(x);try{return D8.decode(x)}catch{throw Error('Decryption gave invalid text. The key is wrong or the ciphertext was changed.')}}
+async function sha(t,v){const al='SHA-'+v,h=async s=>hex(new Uint8Array(await sub.digest(al,E8.encode(s)))),a=await h(t),c=[...t];c[c.length-1]=String.fromCodePoint(c[c.length-1].codePointAt(0)+1);const t2=c.join(''),b=await h(t2);
+VIZ=`Change one character:\n"${t}" → "${t2}"\n${b}\n${[...a].filter((x,i)=>x!=b[i]).length} of ${a.length} hex characters differ`;lg('Pad the message and split it into blocks.');lg('Mix each block through the compression rounds.');lg('Output the fixed-size digest. Information is discarded, so it cannot be reversed.');return`${al}\nLength: ${a.length*4} bits (${a.length} hex characters)\n${a}`}
+async function aes(t,p,e){const bits=+p.bits,pw=p.mode=='pw';if(!p.key)throw Error('Enter a '+(pw?'password':'hex key')+'.');
+const key=async s=>{if(pw){const b=await sub.importKey('raw',E8.encode(p.key),'PBKDF2',false,['deriveKey']);return sub.deriveKey({name:'PBKDF2',salt:s,iterations:250000,hash:'SHA-256'},b,{name:'AES-GCM',length:bits},false,['encrypt','decrypt'])}
+const r=unhex(p.key);if(r.length*8!=bits)throw Error(`AES-${bits} needs ${bits/4} hex characters; you gave ${r.length*2}.`);return sub.importKey('raw',r,'AES-GCM',false,['encrypt','decrypt'])};
+if(e){const s=pw?rnd(16):new Uint8Array(0),iv=rnd(12),ct=new Uint8Array(await sub.encrypt({name:'AES-GCM',iv},await key(s),E8.encode(t)));lg(pw?'Derive a key with PBKDF2-SHA-256 (250,000 iterations) and a random 16-byte salt.':'Import the raw key.');lg('Make a fresh random 12-byte nonce.');lg('AES-GCM encrypts and appends a 16-byte authentication tag.');return b64(new Uint8Array([...s,...iv,...ct]))}
+const u=unb64(t),sl=pw?16:0;if(u.length<sl+28)throw Error('Ciphertext is too short to be valid.');lg('Split salt, nonce and ciphertext; rebuild the key; verify the tag before returning any text.');
+try{return D8.decode(await sub.decrypt({name:'AES-GCM',iv:u.slice(sl,sl+12)},await key(u.slice(0,sl)),u.slice(sl+12)))}catch(x){if(x.message&&/hex|needs/i.test(x.message))throw x;throw Error('Authentication failed: wrong key or password, or the data was changed. Nothing was decrypted.')}}
+async function rsa(t,e){if(!KP)throw Error('Generate a key pair first.');if(e){const b=E8.encode(t);if(b.length>190)throw Error(`RSA-2048 with OAEP-SHA-256 fits at most 190 bytes; your text is ${b.length}. Real systems use hybrid encryption.`);lg('Pad with OAEP, then compute m^e mod n using the public key.');return b64(new Uint8Array(await sub.encrypt({name:'RSA-OAEP'},KP.publicKey,b)))}
+lg('Compute c^d mod n with the private key held in memory, then remove OAEP padding.');try{return D8.decode(await sub.decrypt({name:'RSA-OAEP'},KP.privateKey,unb64(t)))}catch(x){throw Error('Decryption failed: wrong key pair or malformed ciphertext.')}}
+async function run(id,e,t,p){LOG.length=0;VIZ='';if(!t.trim())throw Error('Enter some text first.');
+switch(id){
+case'caesar':{const s=parseInt(p.s);if(isNaN(s))throw Error('Shift must be a whole number.');VIZ='Plain  '+A+'\nCipher '+[...A].map((_,i)=>A[mod(i+s,26)]).join('');return shift(t,x=>x+(e?s:-s))}
+case'affine':{const a=parseInt(p.a),b=parseInt(p.b);if(isNaN(a)||isNaN(b))throw Error('a and b must be whole numbers.');const iv=inv26(mod(a,26));if(!iv)throw Error(`a = ${a} cannot be reversed mod 26. Choose a from 1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25.`);lg(e?`E(x) = (${a}x + ${b}) mod 26`:`D(y) = ${iv}(y − ${b}) mod 26, since ${a}·${iv} ≡ 1 mod 26`);return shift(t,x=>e?a*x+b:iv*(x-b))}
+case'vig':{const K=[...p.k.toUpperCase().replace(/[^A-Z]/g,'')].map(c=>c.charCodeAt(0)-65);if(!K.length)throw Error('The keyword needs at least one letter.');const L=t.replace(/[^a-z]/gi,'');VIZ='Text '+L.toUpperCase()+'\nKey  '+[...L].map((_,i)=>A[K[i%K.length]]).join('');return shift(t,(x,i)=>x+(e?1:-1)*K[i%K.length])}
+case'rail':return rail(t,parseInt(p.n),e);case'playfair':return pf(t,p.k,e);case'hill':return hill(t,p.k,e);case'otp':return otp(t,p.k,e);
+case'sha':if(!e)throw Error('A hash cannot be decrypted. It is one-way. To check a guess, hash it and compare the digests.');return sha(t,p.v);
+case'aes':return aes(t,p,e);case'rsa':return rsa(t,e)}}
+/* ---------- state, views ---------- */
+let S={cur:PR.def,steps:[],si:0,out:''},ST={sh:null},Q={lv:0,i:0,sc:0,bad:[],done:false,pick:null,list:null};
+const NAV=[['home','Home'],['lab','Encryption Lab'],['algos','Algorithms'],['compare','Compare'],['history','History'],['learn','Learning Center'],['security','Security Guide'],['settings','Settings'],['about','About']];
+const recent=()=>store.get('fs_recent',[]);
+const cardH=a=>`<div class="card hov" tabindex="0" role="button" data-a="open" data-v="${a.id}"><span class="tag">${a.c}</span><h3 style="margin-top:8px">${a.ab}</h3><p class="mu" style="margin:0;font-size:14px">${a.pu}</p></div>`;
+const WARN='<div class="warn"><b>Not for real secrets.</b> Classical ciphers and plain hashes are not secure modern encryption. Base64 and hex are encodings, not encryption. Use AES-GCM for real confidentiality.</div>';
+const V={
+home(){const f=ALGOS[new Date().getDate()%10],r=recent().map(byId).filter(Boolean);return`<div class="hero"><h1>Break it down.<br><span class="go">Build it up.</span></h1><p class="mu" style="max-width:56ch">F Society is a cryptography laboratory. Encrypt, decrypt and hash with ten algorithms, see every step, and learn how they work and why some of them no longer protect anything. Everything runs in your browser.</p><div class="row"><button class="btn" data-a="go" data-v="lab">Open Encryption Lab</button><button class="btn gh" data-a="go" data-v="learn">Start learning</button></div>
+<div class="card"><label for="hi">Type anything. Watch a SHA-256 hash change completely</label><input id="hi" value="F Society" autocomplete="off"><pre class="hash" id="hh" style="margin-bottom:0">…</pre></div></div>${WARN}
+<h2>Algorithm library</h2><input id="q" placeholder="Search algorithms, categories, inventors…" aria-label="Search algorithms"><div class="grid" id="grid" style="margin-top:12px">${ALGOS.map(cardH).join('')}</div>
+<div class="grid" style="margin-top:12px"><div class="card"><span class="tag">Algorithm of the day</span><h3 style="margin-top:8px">${f.n}</h3><p class="mu">${f.d}</p><button class="btn" data-a="lab" data-v="${f.id}">Try it</button></div><div class="card"><h3>Recently used</h3>${r.length?r.map(a=>`<button class="chip" data-a="lab" data-v="${a.id}">${a.ab}</button> `).join(''):'<p class="mu">Nothing yet. Run an algorithm in the Lab and it appears here. Only algorithm names are stored, never your text.</p>'}</div></div>
+<h2>Classical vs modern</h2><div class="grid"><div class="card"><h3>Classical</h3><p class="mu">Letters are shifted, swapped or rearranged by hand-sized rules. Keys are tiny, and patterns in the language leak through. Every classical cipher here can be broken in seconds by a computer.</p></div><div class="card"><h3>Modern</h3><p class="mu">Designed against attackers with computers: large keys, many rounds, formal analysis and public review. AES, RSA and SHA-2 are standards used across the internet.</p></div></div>
+<h2>Milestones</h2><p class="mu">Caesar (c. 1st century BC) → Bellaso’s polyalphabetic cipher (1553) → Playfair (1854) → Vernam (1917) → Hill (1929) → Shannon’s perfect-secrecy proof (1949) → RSA (1977) → AES and SHA-2 (2001).</p>`},
+lab(){const a=byId(S.cur);return`<h1>Encryption Lab</h1><div class="lab"><div class="card"><label for="al">Algorithm</label><select id="al" data-c="alg">${ALGOS.map(x=>`<option value="${x.id}"${x.id==S.cur?' selected':''}>${x.ab}</option>`).join('')}</select><p style="margin:10px 0 0"><span class="tag">${a.c}</span></p><p class="mu" id="desc">${a.d}</p>${a.g=='classic'?'<p class="mu" style="font-size:13px">Educational only. Not secure for real messages.</p>':''}
+<label for="inp">Input text</label><textarea id="inp" spellcheck="false">${esc(a.ex)}</textarea>${a.p.map(x=>`<label for="p_${x.k}">${x.l}</label>${x.o?`<select id="p_${x.k}">${x.o.map(o=>`<option value="${o[0]}"${o[0]==x.v?' selected':''}>${o[1]}</option>`).join('')}</select>`:`<input id="p_${x.k}" value="${x.v}" autocomplete="off" spellcheck="false">`}`).join('')}
+<div class="row"><button class="btn" data-a="run" data-v="e">${a.id=='sha'?'Hash':'Encrypt'}</button><button class="btn re" data-a="run" data-v="d">Decrypt</button><button class="btn gh" data-a="swap">Swap</button><button class="btn gh" data-a="reset">Restore example</button><button class="btn gh" data-a="clear">Clear</button></div>
+<div class="row">${a.id=='caesar'?'<button class="btn gh" data-a="brute">Brute-force all shifts</button>':''}${a.id=='otp'?'<button class="btn gh" data-a="genkey">Generate random key</button>':''}${a.id=='rsa'?'<button class="btn gh" data-a="genrsa">Generate key pair</button>':''}<button class="btn gh" data-a="go" data-v="algos" data-w="${a.id}">Algorithm page</button></div><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="stp" style="width:auto"${PR.edu?' checked':''}> Show step by step</label></div>
+<div class="card"><h3>Result</h3><div id="msg"></div><pre id="out" aria-live="polite">Nothing yet. Press ${a.id=='sha'?'Hash':'Encrypt'}.</pre><div class="row"><button class="btn gh" data-a="copy">Copy result</button></div><div id="viz"></div><div id="steps"></div></div></div>`},
+algos(){const a=ST.sh&&byId(ST.sh);if(!a)return`<h1>Algorithms</h1><div class="grid">${ALGOS.map(cardH).join('')}</div>`;
+const R=(l,v)=>`<h3 style="margin-top:1.2em">${l}</h3><p class="mu" style="margin:0">${v}</p>`;return`<button class="btn gh" data-a="go" data-v="algos" data-w="">← All algorithms</button><h1 style="margin-top:16px">${a.n}</h1><span class="tag">${a.c}</span>${R('Origin',a.o)}${R('Date',a.yl+(a.y==null||/c\.|approx/.test(a.yl)?' (approximate or uncertain)':' (documented)'))}${R('Purpose',a.pu)}${R('How it works',a.h)}${R('Formula',a.f)}${R('Key requirements',a.k)}${R('Known weaknesses',a.w)}${R('Suitable for modern security?',a.m)}${R('Recommended use',a.u)}<div class="row"><button class="btn" data-a="lab" data-v="${a.id}">Try it in the Lab</button></div>`},
+compare(){const sel=ST.cmp||['caesar','aes'],fl=ST.fl||'all',L=ALGOS.filter(a=>fl=='all'||a.g==fl),rows=[['Category','c'],['Purpose','pu'],['Key','k'],['Reversible?','rv'],['Introduced','yl'],['Known weaknesses','w'],['Recommended use','u'],['Modern security?','m']],S2=ALGOS.filter(a=>sel.includes(a.id));
+return`<h1>Compare algorithms</h1><div class="row">${['all','classic','sym','asym','hash'].map(g=>`<button class="chip${g==fl?' on':''}" data-a="fl" data-v="${g}">${g=='all'?'All':GN[g]}</button>`).join('')}</div><div class="row">${L.map(a=>`<button class="chip${sel.includes(a.id)?' on':''}" aria-pressed="${sel.includes(a.id)}" data-a="cmp" data-v="${a.id}">${a.ab}</button>`).join('')}</div>
+${S2.length<2?'<p class="mu">Select at least two algorithms.</p>':`<div class="tbl"><table><tr><th></th>${S2.map(a=>`<th>${a.ab}</th>`).join('')}</tr>${rows.map(r=>`<tr><th>${r[0]}</th>${S2.map(a=>`<td>${a[r[1]]}</td>`).join('')}</tr>`).join('')}</table></div>`}<p class="mu" style="margin-top:12px">Speed is not ranked here: it depends on implementation, hardware and message size, so no algorithm is called fastest or safest without those conditions. A hash is never reversible.</p>`},
+history(){const d=ALGOS.filter(a=>a.y!=null).map(a=>[a.y,a.yl,a.ab+': '+a.o]).concat([[1949,'1949','Claude Shannon publishes the proof that a correctly used one-time pad has perfect secrecy.'],[1976,'1976','Diffie and Hellman publish public-key cryptography.']]).sort((a,b)=>a[0]-b[0]);
+return`<h1>Cryptography history</h1><p class="mu">Dates marked “c.” are approximate.</p><div class="tl">${d.map(x=>`<div><b class="go">${x[1]}</b><br>${x[2]}</div>`).join('')}<div><b class="go">Undated</b><br>Affine: ${byId('affine').o}.</div></div>`},
+learn(){const T=[['Plaintext and ciphertext','Plaintext is the readable message; ciphertext is the scrambled result.'],['Encryption and decryption','Encryption turns plaintext into ciphertext using a key. Decryption reverses it with the right key.'],['Keys and key management','The algorithm is public; the key is the secret. Generating, storing, sharing and retiring keys is usually the hard part.'],['Symmetric vs asymmetric','Symmetric: one shared key (AES). Asymmetric: a public key encrypts, a private key decrypts (RSA).'],['Hash functions','One-way fingerprints of data (SHA-256). Same input gives the same output; one changed bit changes everything.'],['Digital signatures','A private key signs, a public key verifies. This proves who sent data and that it was not changed. It is separate from encryption.'],['Authentication and integrity','Authentication shows who; integrity shows nothing changed. AES-GCM provides integrity with its tag.'],['Brute force','Trying every key. Caesar has 25; AES-256 has 2²⁵⁶, which is beyond any feasible search.'],['Frequency analysis','In English, E and T are common. Simple substitution keeps these patterns, so it is easy to break.'],['Classical weaknesses','Tiny key spaces, preserved language patterns and linear structure.'],['Modern practice','Use vetted libraries, AES-GCM, fresh random nonces, strong key derivation and never invent your own cipher.'],['Misconceptions','Base64 is not encryption. A hash is not encryption. “Military-grade” is marketing. Secret algorithms are not safer.']];
+return`<h1>Learning Center</h1><div class="grid">${T.map(t=>`<div class="card"><h3>${t[0]}</h3><p class="mu" style="margin:0">${t[1]}</p></div>`).join('')}</div><h2>Quiz and practice</h2><div id="quiz">${quiz()}</div>`},
+security(){return`<h1>Security guide</h1>${WARN}<div class="grid">${[['Runs locally','Text, passwords and keys are processed in your browser with the Web Crypto API. Nothing is sent anywhere.'],['Nothing secret is saved','Only preferences and algorithm names are stored. Texts, passwords and keys never are.'],['AES-GCM','Fresh random nonce each message; the tag is verified before output. Tampered data is rejected.'],['Passwords vs keys','A password is run through PBKDF2 with a random salt. A raw key must be random hex of the exact length.'],['RSA','OAEP padding, 2048-bit keys. The private key is non-extractable and lives only in memory until you reload.'],['One-time pad','Key must be random, secret, as long as the message and never reused. This lab refuses a repeated key.'],['Hashes','SHA-2 cannot be decrypted. For passwords use Argon2, scrypt or PBKDF2.'],['Not audited','F Society is an educational tool. It has not been independently audited.']].map(t=>`<div class="card"><h3>${t[0]}</h3><p class="mu" style="margin:0">${t[1]}</p></div>`).join('')}</div>`},
+settings(){const B=(a,v,l,on)=>`<button class="chip${on?' on':''}" data-a="${a}" data-v="${v}">${l}</button> `;return`<h1>Settings</h1><div class="card"><h3>Theme</h3>${B('pr','theme:dark','Dark (default)',PR.theme=='dark')}${B('pr','theme:light','Light',PR.theme=='light')}<h3 style="margin-top:16px">Animations</h3>${B('pr','motion:true','On',PR.motion)}${B('pr','motion:false','Off',!PR.motion)}<h3 style="margin-top:16px">Educational mode (steps shown by default)</h3>${B('pr','edu:true','On',PR.edu)}${B('pr','edu:false','Off',!PR.edu)}<label for="dflt">Default algorithm</label><select id="dflt" data-c="def">${ALGOS.map(a=>`<option value="${a.id}"${a.id==PR.def?' selected':''}>${a.ab}</option>`).join('')}</select><div class="row"><button class="btn gh" data-a="clrh">Clear history</button><button class="btn re" data-a="rstp">Reset preferences</button></div><p class="mu" id="sm"></p></div>`},
+about(){return`<h1>About F Society</h1><p class="mu" style="max-width:62ch">F Society is an educational cryptography laboratory. It helps you understand encryption, hashing, decryption and how cryptographic techniques evolved, from Caesar’s shifted alphabet to AES, RSA and SHA-2. It is a learning tool, not a security product, and it makes no claims of certification, audit or official affiliation.</p>`}};
+const QS=[[0,'Is SHA-256 an encryption algorithm?',['Yes, it encrypts with a key','No, it is a one-way hash','Yes, but only for passwords'],1,'A hash has no key and no decryption.','Think about whether you can get the message back.'],[0,'With a Caesar shift of 3, what does A become?',['C','D','X'],1,'A moves three places: B, C, D.','Count three letters forward.'],[0,'Which system gives perfect secrecy when used correctly?',['AES-128','One-time pad','Vigenère'],1,'Shannon proved this for the one-time pad with a random, single-use, full-length key.','It needs a key as long as the message.'],
+[1,'Which values of a work in an Affine cipher over 26 letters?',['Any number','Numbers coprime with 26','Only even numbers'],1,'Only then does a have an inverse mod 26.','The inverse must exist.'],[1,'Why is RSA used to wrap AES keys instead of long files?',['RSA is weaker than AES','RSA only encrypts short messages and is slow','AES cannot encrypt files'],1,'RSA-2048 OAEP carries under 200 bytes; hybrid encryption uses RSA for the small key.','Consider message size.'],[1,'What does the AES-GCM tag do?',['Compresses data','Detects tampering','Makes the key longer'],1,'Decryption fails if the ciphertext or nonce was changed.','The G stands for Galois/Counter, with authentication.'],
+[2,'Why does reusing a one-time pad key fail?',['The key wears out','XORing two ciphertexts cancels the key and exposes P1 ⊕ P2','It only slows decryption'],1,'C1 ⊕ C2 = P1 ⊕ P2, which attackers can often untangle.','Try XORing two ciphertexts.'],[2,'Which attack breaks Vigenère?',['Kasiski examination','Birthday attack','Padding oracle'],0,'It finds repeated sequences to estimate key length, then solves each column like a Caesar cipher.','It was published in the 19th century.'],[2,'What happens if a nonce repeats with the same AES-GCM key?',['Nothing','Confidentiality and authentication both break','Only speed drops'],1,'Repeating a nonce leaks plaintext relationships and can expose the authentication key.','Nonce means “used once”.']];
+function quiz(){const lv=['Beginner','Intermediate','Advanced'];if(Q.list==null)return`<p class="mu">Choose a level.</p><div class="row">${lv.map((l,i)=>`<button class="btn gh" data-a="qs" data-v="${i}">${l}</button>`).join('')}</div>`;
+if(Q.done)return`<div class="card"><h3>${lv[Q.lv]} summary: ${Q.sc} of ${Q.list.length} correct</h3>${Q.bad.length?'<p class="mu">Review:</p>'+Q.bad.map(b=>`<p class="mu">• ${b[0]} <b>${b[1]}</b></p>`).join(''):'<p class="mu">Perfect score.</p>'}<button class="btn" data-a="qr">Choose a level</button></div>`;
+const q=Q.list[Q.i];return`<div class="card"><span class="tag">${lv[Q.lv]} · ${Q.i+1}/${Q.list.length} · score ${Q.sc}</span><h3 style="margin-top:8px">${q[1]}</h3>${q[2].map((o,i)=>`<button class="btn gh" style="display:block;width:100%;text-align:left;margin:6px 0" data-a="qa" data-v="${i}"${Q.pick!=null?' disabled':''}>${o}</button>`).join('')}${Q.pick==null?`<p class="mu" id="hint"><button class="chip" data-a="qh">Hint</button></p>`:`<p class="${Q.pick==q[3]?'go':'err'}">${Q.pick==q[3]?'Correct.':'Not quite.'} <span class="mu">${q[4]}</span></p><button class="btn" data-a="qn">${Q.i+1<Q.list.length?'Next question':'See summary'}</button>`}</div>`}
+/* ---------- actions ---------- */
+const val=()=>{const o={};byId(S.cur).p.forEach(x=>o[x.k]=$('#p_'+x.k).value);return o};
+const saveP=()=>{store.set('fs_prefs',PR);document.documentElement.dataset.theme=PR.theme;document.documentElement.dataset.motion=PR.motion?'on':'off'};
+function show(r){$('#msg').innerHTML='';$('#out').textContent=r;S.out=r;$('#viz').innerHTML=VIZ?`<h3>Diagram</h3><pre>${esc(VIZ)}</pre>`:'';S.steps=[...LOG];S.si=Math.min(1,S.steps.length);steps()}
+function steps(){const b=$('#steps');if(!b)return;if(!$('#stp')?.checked||!S.steps.length){b.innerHTML='';return}b.innerHTML=`<h3>Steps (${S.si}/${S.steps.length})</h3><pre>${S.steps.slice(0,S.si).map((s,i)=>(i==S.si-1?'▶ ':'  ')+esc(s)).join('\n')}</pre><div class="row"><button class="btn gh" data-a="sp">Previous step</button><button class="btn gh" data-a="sn">Next step</button><button class="btn gh" data-a="sr">Restart</button></div>`}
+const fail=m=>{$('#msg').innerHTML=`<p class="err" role="alert">${esc(m)}</p>`};
+const ACT={
+go(v,t){if(t?.dataset.w!==undefined)ST.sh=t.dataset.w||null;location.hash=v;if(location.hash=='#'+v)render()},
+open(v){ST.sh=v;location.hash='algos';render()},
+lab(v){S.cur=v;location.hash='lab';render()},
+async run(v){const a=byId(S.cur);try{const r=await run(S.cur,v=='e',$('#inp').value,val());show(r);const h=recent().filter(x=>x!=a.id);h.unshift(a.id);store.set('fs_recent',h.slice(0,5))}catch(x){fail(x.message||'Something went wrong.')}},
+swap(){if(S.out){$('#inp').value=S.out}},reset(){render()},clear(){$('#inp').value='';$('#out').textContent='';$('#viz').innerHTML='';$('#steps').innerHTML='';$('#msg').innerHTML='';S.out=''},
+async copy(){try{await navigator.clipboard.writeText(S.out);$('#msg').innerHTML='<p class="go">Copied to clipboard.</p>'}catch{fail('Copy was blocked. Select the result and copy it manually.')}},
+brute(){const t=$('#inp').value;if(!t.trim())return fail('Enter some text first.');$('#out').textContent=Array.from({length:26},(_,s)=>String(s).padStart(2)+': '+t.replace(/[a-z]/gi,c=>{const u=c<'a'?65:97;return String.fromCharCode(u+mod(c.charCodeAt(0)-u-s,26))})).join('\n');S.out=$('#out').textContent;$('#msg').innerHTML='<p class="mu">All 26 possible shifts. Only one is readable, which is why Caesar is weak.</p>'},
+genkey(){const n=E8.encode($('#inp').value).length;if(!n)return fail('Type your message first so the key can match its length.');$('#p_k').value=hex(rnd(n))},
+async genrsa(){$('#out').textContent='Generating 2048-bit key pair…';try{KP=await sub.generateKey({name:'RSA-OAEP',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},false,['encrypt','decrypt']);const pk=b64(new Uint8Array(await sub.exportKey('spki',KP.publicKey)));$('#out').textContent='Public key (SPKI, Base64):\n'+pk+'\n\nThe private key stays in browser memory and cannot be exported.';$('#msg').innerHTML=''}catch{fail('Key generation failed in this browser.')}},
+sn(){S.si=Math.min(S.steps.length,S.si+1);steps()},sp(){S.si=Math.max(1,S.si-1);steps()},sr(){S.si=1;steps()},
+fl(v){ST.fl=v;render()},cmp(v){const s=ST.cmp||['caesar','aes'];ST.cmp=s.includes(v)?s.filter(x=>x!=v):[...s,v];render()},
+pr(v){const[k,x]=v.split(':');PR[k]=x=='true'?true:x=='false'?false:x;saveP();render()},
+clrh(t){if(!ST.c1){ST.c1=1;t.textContent='Click again to confirm';return}ST.c1=0;store.set('fs_recent',[]);$('#sm').textContent='History cleared.';t.textContent='Clear history'},
+rstp(t){if(!ST.c2){ST.c2=1;t.textContent='Click again to confirm';return}ST.c2=0;PR={theme:'dark',motion:true,def:'caesar',edu:true};saveP();render()},
+qs(v){Q={lv:+v,i:0,sc:0,bad:[],done:false,pick:null,list:QS.filter(q=>q[0]==v)};$('#quiz').innerHTML=quiz()},qr(){Q.list=null;$('#quiz').innerHTML=quiz()},
+qa(v){const q=Q.list[Q.i];Q.pick=+v;if(+v==q[3])Q.sc++;else Q.bad.push([q[1],q[2][q[3]]]);$('#quiz').innerHTML=quiz()},
+qn(){Q.pick=null;Q.i++;if(Q.i>=Q.list.length)Q.done=true;$('#quiz').innerHTML=quiz()},qh(){const q=Q.list[Q.i];$('#hint').textContent='Hint: '+q[5]}};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t)ACT[t.dataset.a]?.(t.dataset.v,t)});
+document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.classList?.contains('hov')){e.preventDefault();e.target.click()}});
+document.addEventListener('change',e=>{const c=e.target.dataset.c;if(c=='alg'){S.cur=e.target.value;render()}if(c=='def'){PR.def=e.target.value;saveP()}if(e.target.id=='stp')steps()});
+let hq=null;document.addEventListener('input',async e=>{if(e.target.id=='q'){const q=e.target.value.toLowerCase(),L=ALGOS.filter(a=>(a.n+a.c+a.o+a.pu).toLowerCase().includes(q));$('#grid').innerHTML=L.length?L.map(cardH).join(''):'<p class="mu">No algorithm matches. Try “cipher”, “hash” or “1917”.</p>'}
+if(e.target.id=='hi'){const h=hex(new Uint8Array(await sub.digest('SHA-256',E8.encode(e.target.value))));$('#hh').innerHTML=[...h].map((c,i)=>hq&&hq[i]!=c?`<span>${c}</span>`:c).join('');hq=h}});
+async function homeHash(){const h=hex(new Uint8Array(await sub.digest('SHA-256',E8.encode($('#hi').value))));$('#hh').textContent=h;hq=h}
+function render(){const n=(location.hash||'#home').slice(1),k=V[n]?n:'home';$('#nav').innerHTML=NAV.map(x=>`<a href="#${x[0]}"${x[0]==k?' class="on" aria-current="page"':''}>${x[1]}</a>`).join('');$('#app').innerHTML=V[k]();if(k=='home')homeHash()}
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});saveP();render();
 </script></body></html>
